@@ -1271,8 +1271,9 @@ html.cursor-on .cursor-ring {
   font-size: clamp(8rem, 26vw, 30rem);
   line-height: 0.8;
   letter-spacing: -0.032em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(23, 10, 18, 0.07);
+  color: var(--ink);
+  opacity: 0.08;
+  filter: url(#ht-outline);
   pointer-events: none;
   user-select: none;
 }
@@ -1561,8 +1562,20 @@ html.cursor-on .cursor-ring {
 }
 .mq-item-outline {
   font-size: clamp(1.4rem, 0.9rem + 2.2vw, 3rem);
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--paper);
+}
+.mq-item-outline .outline-text {
+  color: var(--paper);
+  letter-spacing: 0.01em;
+}
+/* Outlined display type (see #ht-outline in the layout): the filter needs an opaque fill. */
+.outline-text {
+  filter: url(#ht-outline);
+}
+.sr-svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 .mq-item-outline img {
   width: 1.4em;
@@ -3026,8 +3039,9 @@ a.sc-media {
   font-size: clamp(6rem, 22vw, 24rem);
   line-height: 0.8;
   letter-spacing: -0.032em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c) 40%, transparent);
+  color: var(--c);
+  opacity: 0.4;
+  filter: url(#ht-outline);
 }
 .ph-inner {
   position: relative;
@@ -3240,8 +3254,9 @@ a.sc-media {
   color: var(--pink-ink);
 }
 .pf-stats div:nth-child(2) dd {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--ink);
+  color: var(--ink);
+  letter-spacing: 0;
+  filter: url(#ht-outline);
 }
 .pf-stats dt {
   margin-top: 10px;
@@ -3263,6 +3278,9 @@ a.sc-media {
   padding: 10px var(--gutter);
   overflow-x: auto;
   scrollbar-width: none;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   -webkit-mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
   mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
 }
@@ -3378,7 +3396,7 @@ a.sc-media {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgba(23, 10, 18, 0.82));
+  background: linear-gradient(180deg, rgba(23, 10, 18, 0.18), transparent 40%);
   opacity: 0;
   transition: opacity 0.6s var(--ease);
 }
@@ -3398,40 +3416,58 @@ a.sc-media {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  transform: translateY(-8px);
-  opacity: 0;
-  transition: transform 0.6s var(--ease), opacity 0.6s var(--ease);
+  box-shadow: 0 4px 14px -6px rgba(23, 10, 18, 0.4);
 }
 .pf-tag b {
   font-size: 0.6rem;
   animation: pulse 1.4s ease-in-out infinite;
 }
-.pf-cap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
+/* Caption under each piece: always visible, so every project explains itself. */
+.pf-meta {
   display: grid;
-  gap: 4px;
-  padding: clamp(14px, 1.6vw, 22px);
-  transform: translateY(24px);
-  opacity: 0;
-  transition: transform 0.7s var(--ease), opacity 0.7s var(--ease);
+  gap: 3px;
+  padding: 14px 4px 0;
 }
-.pf-cap span {
+.pf-client {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.78;
+  color: var(--ink-soft);
 }
-.pf-cap strong {
+.pf-client::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.pf-title {
   font-family: var(--font-d);
   font-weight: 700;
-  font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.4rem);
-  line-height: 1.05;
+  font-size: clamp(1.05rem, 0.92rem + 0.45vw, 1.35rem);
+  line-height: 1.1;
   letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.pf-use {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.pf-use i {
+  flex: none;
+  font-style: normal;
+  color: var(--ink);
+  opacity: 0.5;
 }
 .pf-plus {
   position: absolute;
@@ -3455,13 +3491,8 @@ a.sc-media {
   transform: scale(1.06);
 }
 .pf-open:hover::after,
-.pf-open:focus-visible::after,
-.pf-open:hover .pf-tag,
-.pf-open:focus-visible .pf-tag,
-.pf-open:hover .pf-cap,
-.pf-open:focus-visible .pf-cap {
+.pf-open:focus-visible::after {
   opacity: 1;
-  transform: none;
 }
 .pf-open:hover .pf-plus,
 .pf-open:focus-visible .pf-plus {
@@ -3471,11 +3502,10 @@ a.sc-media {
   outline: 3px solid var(--pink);
   outline-offset: 4px;
 }
-/* Touch screens have no hover: keep the tag visible. */
+/* Touch screens have no hover: keep the open hint visible. */
 @media (hover: none) {
-  .pf-tag {
-    opacity: 1;
-    transform: none;
+  .pf-plus {
+    transform: scale(0.8);
   }
 }
 @media (max-width: 899px) {
@@ -3491,6 +3521,15 @@ a.sc-media {
   .pf-tag {
     font-size: 0.58rem;
     padding: 6px 9px;
+  }
+  .pf-meta {
+    padding-top: 10px;
+  }
+  .pf-title {
+    font-size: 0.98rem;
+  }
+  .pf-use {
+    font-size: 0.8rem;
   }
 }
 html.reduced .pf-item {
@@ -3621,8 +3660,17 @@ html.lb-open {
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
-.lb-info > span:last-child {
+.lb-info > span:not(.lb-tag) {
   color: rgba(255, 246, 238, 0.7);
+}
+.lb-info > .lb-use {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: rgba(255, 246, 238, 0.86);
+}
+.lb-use b {
+  font-weight: 800;
+  color: var(--paper);
 }
 .lb-tag {
   justify-self: start;

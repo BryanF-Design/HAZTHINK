@@ -69,7 +69,7 @@ export default function Marquee() {
             <span key={dup} className="mq-group">
               {t.marquee.map((m) => (
                 <span key={m} className="mq-item mq-item-outline">
-                  {m}
+                  <span className="outline-text">{m}</span>
                   <Image src="/brand/lotus-light.png" alt="" width={56} height={44} />
                 </span>
               ))}

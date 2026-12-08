@@ -98,6 +98,7 @@ const mx = {
     prev: "Anterior",
     next: "Siguiente",
     want: "Quiero algo así",
+    use: "Cómo se usa",
     waPiece: "Hola HAZTHINK, vi este trabajo en su web y quiero algo así:",
   },
   faq: {
@@ -362,6 +363,7 @@ const en: Dict = {
     prev: "Previous",
     next: "Next",
     want: "I want something like this",
+    use: "How it's used",
     waPiece: "Hi HAZTHINK, I saw this piece on your site and want something similar:",
   },
   faq: {

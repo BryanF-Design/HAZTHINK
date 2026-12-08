@@ -80,6 +80,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
       </head>
       <body>
+        {/* Clean outline for display type: traces only the outer edge of each glyph,
+            so the variable font's overlapping contours never show as crossed lines. */}
+        <svg className="sr-svg" aria-hidden="true" focusable="false" width="0" height="0">
+          <filter id="ht-outline" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+            <feMorphology in="SourceGraphic" operator="dilate" radius="0.9" result="outer" />
+            <feMorphology in="SourceGraphic" operator="erode" radius="0.6" result="inner" />
+            <feComposite in="outer" in2="inner" operator="out" />
+          </filter>
+        </svg>
         <JsonLd data={organizationLd} />
         <LangProvider>
           <A11yProvider>

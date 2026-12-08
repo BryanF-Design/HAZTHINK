@@ -59,6 +59,7 @@ export default function Portfolio() {
   const list = useMemo(() => (cat === "all" ? work : work.filter((it) => it.cat === cat)), [cat]);
   const counts = useMemo(() => Object.fromEntries(workCats.map((c) => [c.key, work.filter((it) => it.cat === c.key).length])), []);
   const title = (it: WorkItem) => (en ? it.title.en : it.title.es);
+  const use = (it: WorkItem) => (en ? it.use.en : it.use.es);
 
   // Page height changes when filtering: let ScrollTrigger re-measure the footer & co.
   useEffect(() => {
@@ -133,7 +134,7 @@ export default function Portfolio() {
             const st = catStyle(it.cat);
             return (
               <figure key={it.slug} className="pf-item" style={{ ["--i" as string]: Math.min(i, 12), ["--c" as string]: st.color, ["--fg" as string]: st.ink }}>
-                <button type="button" className="pf-open" onClick={() => setOpen(i)} data-cursor={it.video ? w.play : w.view} aria-label={`${w.view}: ${it.client} — ${title(it)}`}>
+                <button type="button" className="pf-open" onClick={() => setOpen(i)} data-cursor={it.video ? w.play : w.view} aria-label={`${w.view}: ${it.client} — ${title(it)}`} aria-describedby={`pf-use-${it.slug}`}>
                   {it.video ? (
                     <Reel it={it} label={`${it.client} — ${title(it)}`} className="pf-img" />
                   ) : (
@@ -148,12 +149,16 @@ export default function Portfolio() {
                     />
                   )}
                   <span className="pf-tag">{it.video && <b aria-hidden="true">●</b>}{w.cats[it.cat]}</span>
-                  <figcaption className="pf-cap">
-                    <span>{it.client}</span>
-                    <strong>{title(it)}</strong>
-                  </figcaption>
                   <span className="pf-plus" aria-hidden="true">+</span>
                 </button>
+                <figcaption className="pf-meta">
+                  <span className="pf-client">{it.client}</span>
+                  <strong className="pf-title">{title(it)}</strong>
+                  <span className="pf-use" id={`pf-use-${it.slug}`}>
+                    <i aria-hidden="true">↳</i>
+                    {use(it)}
+                  </span>
+                </figcaption>
               </figure>
             );
           })}
@@ -175,6 +180,7 @@ function Lightbox({ items, index, onIndex, onClose }: { items: WorkItem[]; index
   const closeBtn = useRef<HTMLButtonElement>(null);
   const touch = useRef<number | null>(null);
   const title = lang === "en" ? it.title.en : it.title.es;
+  const use = lang === "en" ? it.use.en : it.use.es;
 
   const go = useCallback((d: number) => onIndex((index + d + items.length) % items.length), [index, items.length, onIndex]);
 
@@ -264,6 +270,9 @@ function Lightbox({ items, index, onIndex, onClose }: { items: WorkItem[]; index
           <span className="lb-tag">{w.cats[it.cat]}</span>
           <strong>{it.client}</strong>
           <span>{title}</span>
+          <span className="lb-use">
+            <b>{w.use}:</b> {use}
+          </span>
         </div>
         <a className="btn btn-cream lb-cta" href={wa(`${w.waPiece} ${it.client} — ${title}`)} target="_blank" rel="noopener noreferrer">
           <WhatsAppIcon className="btn-icon" />
