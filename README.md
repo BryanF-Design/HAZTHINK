@@ -45,6 +45,9 @@ Después de agregarlas, vuelve a desplegar.
 - `public/brand/` — logotipo recortado (versiones para fondo claro y oscuro).
 - `public/cotizacion/` — cotización estática original (`/cotizacion`).
 
-## Contenido pendiente
+## Portafolio
 
-Las piezas de proyectos son muestras conceptuales. Sustituir por casos reales cuando HAZTHINK entregue fotos y resultados aprobados.
+- Piezas reales de HAZTHINK en `public/work/` (WebP optimizado, máx. 1600 px; reels en MP4 mudo 720 px).
+- Datos y orden en `lib/work.ts` (cliente, título ES/EN, categoría, medidas). Las 5 piezas de la portada se eligen en `featured`.
+- `/proyectos` muestra la galería con filtros por disciplina y visor a pantalla completa (teclado, swipe y botón de WhatsApp por pieza).
+- Para agregar una pieza: exporta la imagen a WebP en `public/work/<slug>.webp` y añade su entrada en `lib/work.ts`.

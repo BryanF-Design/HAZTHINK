@@ -1,16 +1,18 @@
 "use client";
 
-import { useT } from "@/lib/i18n";
-import { serviceStyles } from "@/lib/site";
-import ServiceArt from "../ui/ServiceArt";
+import Image from "next/image";
+import { useLang, useT } from "@/lib/i18n";
+import { catStyle, featured } from "@/lib/work";
 import Split from "../Split";
 import TransitionLink from "../TransitionLink";
 
-const speeds = [0.08, -0.12, 0.16, -0.06, 0.1];
+// Gentle drift: the photo (inset -20%) never shows its edges.
+const speeds = [0.06, -0.08, 0.1, -0.05, 0.07];
 
-/** Parallax collage of concept pieces. */
+/** Parallax collage of real client work. */
 export default function Showcase({ showMore = true }: { showMore?: boolean }) {
   const t = useT();
+  const { lang } = useLang();
   return (
     <section className="sc container" aria-labelledby="sc-title">
       <div className="section-head">
@@ -26,21 +28,24 @@ export default function Showcase({ showMore = true }: { showMore?: boolean }) {
         </p>
       </div>
       <div className="sc-grid">
-        {t.showcase.items.map((it, i) => (
-          <figure key={i} className={`sc-item sc-item-${i}`} style={{ ["--c" as string]: serviceStyles[i].color }}>
-            <div className="sc-media" data-clip>
-              <div className="sc-art" data-speed={speeds[i]}>
-                <ServiceArt kind={serviceStyles[i].art} />
-              </div>
-            </div>
-            <figcaption>
-              <span>
-                {it.tag} · {t.common.concept}
-              </span>
-              <strong>{it.title}</strong>
-            </figcaption>
-          </figure>
-        ))}
+        {featured.map((it, i) => {
+          const title = lang === "en" ? it.title.en : it.title.es;
+          return (
+            <figure key={it.slug} className={`sc-item sc-item-${i}`} style={{ ["--c" as string]: catStyle(it.cat).color }}>
+              <TransitionLink href="/proyectos" className="sc-media" data-clip data-cursor={t.work.view} aria-label={`${it.client} — ${title}`}>
+                <div className="sc-art sc-photo" data-speed={speeds[i]}>
+                  <Image src={`/work/${it.slug}.webp`} alt="" fill sizes="(max-width: 899px) 100vw, 60vw" />
+                </div>
+              </TransitionLink>
+              <figcaption>
+                <span>
+                  {t.work.cats[it.cat]} · {it.client}
+                </span>
+                <strong>{title}</strong>
+              </figcaption>
+            </figure>
+          );
+        })}
       </div>
       {showMore && (
         <div className="sc-more" data-reveal>
