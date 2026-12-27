@@ -3,7 +3,7 @@
 import { useLang } from "@/lib/i18n";
 import { legal } from "@/lib/legal";
 import PageHero from "./PageHero";
-import TransitionLink from "../TransitionLink";
+import Link from "next/link";
 
 export default function Legal({ doc }: { doc: "terms" | "privacy" }) {
   const { lang, t } = useLang();
@@ -29,10 +29,10 @@ export default function Legal({ doc }: { doc: "terms" | "privacy" }) {
             {b.after && <p>{b.after}</p>}
           </section>
         ))}
-        <TransitionLink href="/" className="btn btn-ink">
+        <Link href="/" className="btn btn-ink">
           <span>{t.legal.back}</span>
           <i aria-hidden="true">←</i>
-        </TransitionLink>
+        </Link>
       </article>
     </>
   );

@@ -15,7 +15,7 @@ export default function Badge({ text, className = "" }: { text: string; classNam
           </textPath>
         </text>
       </svg>
-      <Image className="badge-lotus" src="/brand/lotus.png" alt="" width={120} height={94} />
+      <Image className="badge-lotus" src="/brand/lotus.svg" alt="" width={120} height={94} />
     </div>
   );
 }

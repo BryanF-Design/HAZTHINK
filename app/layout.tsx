@@ -10,7 +10,6 @@ import Preloader from "@/components/Preloader";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Cursor from "@/components/Cursor";
-import PageTransition from "@/components/PageTransition";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import ScrollAnimations from "@/components/ScrollAnimations";
 import A11yPanel from "@/components/A11yPanel";
@@ -70,11 +69,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="es-MX"
-      className={`is-loading ${display.variable} ${serif.variable} ${body.variable} ${readable.variable}`}
+      className={`${display.variable} ${serif.variable} ${body.variable} ${readable.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: a11yBootScript }} />
+        {/* Opt in before first paint. A blocked script or storage must never lock scrolling. */}
+        <script dangerouslySetInnerHTML={{ __html: `try {
+          const root = document.documentElement;
+          if (location.pathname === "/" && !root.classList.contains("reduced") && !sessionStorage.getItem("hz-loaded")) {
+            sessionStorage.setItem("hz-loaded", "1");
+            root.classList.add("is-loading");
+            setTimeout(() => root.classList.remove("is-loading"), 3500);
+          }
+        } catch {}` }} />
         <noscript>
           <style>{`.preloader{display:none!important}html.is-loading{overflow:auto!important}[data-reveal],[data-stagger]>*{opacity:1!important;visibility:visible!important;transform:none!important}[data-split] .c{transform:none!important}`}</style>
         </noscript>
@@ -87,7 +95,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Preloader />
             <SmoothScroll>
               <Header />
-              <PageTransition />
               <ScrollAnimations />
               <main id="contenido" tabIndex={-1}>
                 {children}

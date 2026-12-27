@@ -21,7 +21,7 @@ export default function Faq() {
         <p className="section-lead" data-reveal>
           {t.faq.lead}
         </p>
-        <Image className="faq-lotus" src="/brand/lotus.png" alt="" width={360} height={283} data-rotate="25" />
+        <Image className="faq-lotus" src="/brand/lotus.svg" alt="" width={360} height={283} data-rotate="25" />
       </div>
       <div className="faq-list" data-stagger>
         {t.faq.items.map((f, i) => {

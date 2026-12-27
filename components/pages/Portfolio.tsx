@@ -19,23 +19,24 @@ function Reel({ it, label, className }: { it: WorkItem; label: string; className
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
-    if (!v || prefersReducedMotion()) return;
+    if (!v) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) v.play().catch(() => {});
+        // preload="none" defers the MP4, but browsers still fetch posters eagerly.
+        if (e.isIntersecting && !v.poster) v.poster = src(it);
+        if (e.intersectionRatio >= 0.35 && !prefersReducedMotion()) v.play().catch(() => {});
         else v.pause();
       },
-      { threshold: 0.35 },
+      { threshold: [0, 0.35] },
     );
     io.observe(v);
     return () => io.disconnect();
-  }, []);
+  }, [it]);
   return (
     <video
       ref={ref}
       className={className}
       src={`/work/${it.slug}.mp4`}
-      poster={src(it)}
       width={it.w}
       height={it.h}
       muted
@@ -54,26 +55,32 @@ export default function Portfolio() {
   const en = lang === "en";
   const [cat, setCat] = useState<WorkCat | "all">("all");
   const [open, setOpen] = useState<number | null>(null);
-  const grid = useRef<HTMLDivElement>(null);
+  const gallery = useRef<HTMLDivElement>(null);
 
   const list = useMemo(() => (cat === "all" ? work : work.filter((it) => it.cat === cat)), [cat]);
+  const sizes = list.length < 3
+    ? "(max-width: 1440px) 45vw, 650px"
+    : "(max-width: 1023px) 45vw, (max-width: 1440px) 30vw, 426px";
   const counts = useMemo(() => Object.fromEntries(workCats.map((c) => [c.key, work.filter((it) => it.cat === c.key).length])), []);
   const title = (it: WorkItem) => (en ? it.title.en : it.title.es);
 
   // Page height changes when filtering: let ScrollTrigger re-measure the footer & co.
   useEffect(() => {
-    const id = window.setTimeout(() => ScrollTrigger.refresh(), 450);
-    return () => window.clearTimeout(id);
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
   }, [cat]);
 
   const choose = (c: WorkCat | "all") => {
     if (c === cat) return;
     setCat(c);
-    const top = grid.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0 && grid.current) {
-      const y = window.scrollY + top - 160;
-      if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1 });
-      else window.scrollTo({ top: y, behavior: "smooth" });
+    // Align the whole group before the masonry shrinks, so the browser never
+    // clamps a deep scroll position to the footer of a shorter result list.
+    const header = document.querySelector(".site-header")?.getBoundingClientRect().height ?? 0;
+    const top = gallery.current?.getBoundingClientRect().top;
+    if (top !== undefined && top < header) {
+      const y = window.scrollY + top - header;
+      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true });
+      else window.scrollTo(0, y);
     }
   };
 
@@ -109,54 +116,56 @@ export default function Portfolio() {
           </dl>
         </div>
 
-        <div className="pf-filters" role="group" aria-label={w.filter}>
-          <button type="button" className="pf-chip" aria-pressed={cat === "all"} onClick={() => choose("all")} style={{ ["--c" as string]: "var(--ink)", ["--fg" as string]: "var(--paper)" }}>
-            {w.all} <sup>{work.length}</sup>
-          </button>
-          {workCats.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              className="pf-chip"
-              aria-pressed={cat === c.key}
-              onClick={() => choose(c.key)}
-              style={{ ["--c" as string]: c.color, ["--fg" as string]: c.ink }}
-            >
-              <i aria-hidden="true" />
-              {w.cats[c.key]} <sup>{counts[c.key]}</sup>
+        <div ref={gallery}>
+          <div className="pf-filters" role="group" aria-label={w.filter}>
+            <button type="button" className="pf-chip" aria-pressed={cat === "all"} onClick={() => choose("all")} style={{ ["--c" as string]: "var(--ink)", ["--fg" as string]: "var(--paper)" }}>
+              {w.all} <sup>{work.length}</sup>
             </button>
-          ))}
-        </div>
+            {workCats.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                className="pf-chip"
+                aria-pressed={cat === c.key}
+                onClick={() => choose(c.key)}
+                style={{ ["--c" as string]: c.color, ["--fg" as string]: c.ink }}
+              >
+                <i aria-hidden="true" />
+                {w.cats[c.key]} <sup>{counts[c.key]}</sup>
+              </button>
+            ))}
+          </div>
 
-        <div ref={grid} className="pf-grid" key={cat} aria-live="polite">
-          {list.map((it, i) => {
-            const st = catStyle(it.cat);
-            return (
-              <figure key={it.slug} className="pf-item" style={{ ["--i" as string]: Math.min(i, 12), ["--c" as string]: st.color, ["--fg" as string]: st.ink }}>
-                <button type="button" className="pf-open" onClick={() => setOpen(i)} data-cursor={it.video ? w.play : w.view} aria-label={`${w.view}: ${it.client} — ${title(it)}`}>
-                  {it.video ? (
-                    <Reel it={it} label={`${it.client} — ${title(it)}`} className="pf-img" />
-                  ) : (
-                    <Image
-                      className="pf-img"
-                      src={src(it)}
-                      alt={`${it.client} — ${title(it)}`}
-                      width={it.w}
-                      height={it.h}
-                      sizes="(max-width: 699px) 50vw, (max-width: 1099px) 33vw, 460px"
-                      loading={i < 6 ? "eager" : "lazy"}
-                    />
-                  )}
-                  <span className="pf-tag">{it.video && <b aria-hidden="true">●</b>}{w.cats[it.cat]}</span>
-                  <figcaption className="pf-cap">
-                    <span>{it.client}</span>
-                    <strong>{title(it)}</strong>
-                  </figcaption>
-                  <span className="pf-plus" aria-hidden="true">+</span>
-                </button>
-              </figure>
-            );
-          })}
+          <div className="pf-grid" aria-live="polite">
+            {list.map((it, i) => {
+              const st = catStyle(it.cat);
+              return (
+                <figure key={it.slug} className="pf-item" style={{ ["--c" as string]: st.color, ["--fg" as string]: st.ink }}>
+                  <button type="button" className="pf-open" onClick={() => setOpen(i)} data-cursor={it.video ? w.play : w.view} aria-label={`${w.view}: ${it.client} — ${title(it)}`}>
+                    {it.video ? (
+                      <Reel it={it} label={`${it.client} — ${title(it)}`} className="pf-img" />
+                    ) : (
+                      <Image
+                        className="pf-img"
+                        src={src(it)}
+                        alt={`${it.client} — ${title(it)}`}
+                        width={it.w}
+                        height={it.h}
+                        sizes={sizes}
+                        loading="lazy"
+                      />
+                    )}
+                    <span className="pf-tag">{it.video && <b aria-hidden="true">●</b>}{w.cats[it.cat]}</span>
+                    <span className="pf-cap">
+                      <span>{it.client}</span>
+                      <strong>{title(it)}</strong>
+                    </span>
+                    <span className="pf-plus" aria-hidden="true">+</span>
+                  </button>
+                </figure>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -211,14 +220,6 @@ function Lightbox({ items, index, onIndex, onClose }: { items: WorkItem[]; index
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [go, onClose]);
-
-  // Warm the neighbours so arrows feel instant.
-  useEffect(() => {
-    [1, -1].forEach((d) => {
-      const n = items[(index + d + items.length) % items.length];
-      if (!n.video) new window.Image().src = src(n);
-    });
-  }, [index, items]);
 
   return (
     <div

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -279,10 +279,22 @@ function FitCamera({ margin = 1.18 }: { margin?: number }) {
 }
 
 export default function LotusScene({ className, label }: { className?: string; label?: string }) {
+  const [visible, setVisible] = useState(true);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <Canvas
+      ref={canvas}
+      frameloop={visible ? "always" : "demand"}
       className={className}
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       camera={{ fov: 30, near: 0.1, far: 100, position: [0, 0, 16] }}
       aria-label={label}

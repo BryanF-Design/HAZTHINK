@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { useT } from "@/lib/i18n";
-import TransitionLink from "./TransitionLink";
+import Link from "next/link";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 const KEY = "hz-consent";
@@ -94,9 +94,9 @@ gtag("js",new Date());gtag("config","${GA_ID}",{send_page_view:false,anonymize_i
           </p>
           <p id="consent-text" className="consent-text">
             {t.consent.text}{" "}
-            <TransitionLink href="/privacidad" className="consent-link">
+            <Link href="/privacidad" className="consent-link">
               {t.consent.more}
-            </TransitionLink>
+            </Link>
           </p>
           <div className="consent-actions">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => decide("denied")}>

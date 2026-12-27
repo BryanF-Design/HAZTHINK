@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useA11y, type A11yPrefs } from "@/lib/a11y";
 import { useT } from "@/lib/i18n";
 import LangSwitcher from "./LangSwitcher";
@@ -14,12 +14,32 @@ const sizes = [
 
 type ToggleKey = Exclude<keyof A11yPrefs, "scale">;
 
+export function A11yButton({ inline = false }: { inline?: boolean }) {
+  const t = useT();
+  const { open, setOpen } = useA11y();
+
+  return (
+    <button
+      type="button"
+      className={inline ? "a11y-fab a11y-inline" : "a11y-fab"}
+      aria-label={t.a11y.open}
+      aria-expanded={open}
+      aria-controls="a11y-panel"
+      onClick={() => setOpen(!open)}
+      data-cursor={t.a11y.title}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="4.2" r="2" />
+        <path d="M4 8.2c2.6.8 5.3 1.2 8 1.2s5.4-.4 8-1.2M12 9.4V15m0 0-3.2 6.2M12 15l3.2 6.2" />
+      </svg>
+    </button>
+  );
+}
+
 export default function A11yPanel() {
   const t = useT();
-  const { prefs, update, reset } = useA11y();
-  const [open, setOpen] = useState(false);
+  const { prefs, update, reset, open, setOpen } = useA11y();
   const panel = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
 
   const toggles: { key: ToggleKey; label: string; hint: string }[] = [
     { key: "contrast", label: t.a11y.contrast, hint: t.a11y.contrastHint },
@@ -32,12 +52,13 @@ export default function A11yPanel() {
 
   useEffect(() => {
     if (!open) return;
+    const trigger = document.activeElement;
     const el = panel.current;
     el?.querySelector<HTMLElement>("button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.stopPropagation();
         setOpen(false);
-        trigger.current?.focus();
       }
       if (e.key === "Tab" && el) {
         const items = el.querySelectorAll<HTMLElement>("button, [href], input");
@@ -52,31 +73,18 @@ export default function A11yPanel() {
         }
       }
     };
-    window.addEventListener("keydown", onKey);
+    el?.addEventListener("keydown", onKey);
     window.__lenis?.stop();
     return () => {
-      window.removeEventListener("keydown", onKey);
-      if (!document.documentElement.classList.contains("is-loading")) window.__lenis?.start();
+      el?.removeEventListener("keydown", onKey);
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+      if (!document.documentElement.classList.contains("is-loading") && !document.querySelector(".site-header.menu-open")) window.__lenis?.start();
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   return (
     <>
-      <button
-        ref={trigger}
-        type="button"
-        className="a11y-fab"
-        aria-label={t.a11y.open}
-        aria-expanded={open}
-        aria-controls="a11y-panel"
-        onClick={() => setOpen((v) => !v)}
-        data-cursor={t.a11y.title}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="4.2" r="2" />
-          <path d="M4 8.2c2.6.8 5.3 1.2 8 1.2s5.4-.4 8-1.2M12 9.4V15m0 0-3.2 6.2M12 15l3.2 6.2" />
-        </svg>
-      </button>
+      <A11yButton />
 
       <div className={`a11y-scrim${open ? " is-open" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
       <div

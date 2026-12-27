@@ -8,8 +8,11 @@ export const site = {
   facebook: "https://www.facebook.com/share/18rEFEuTZb/",
 };
 
-export const wa = (text = "Hola HAZTHINK, quiero cotizar un proyecto.") =>
-  `https://wa.me/527294550094?text=${encodeURIComponent(text)}`;
+// Click to Chat expects the international number without "+" or separators.
+export function wa(text?: string) {
+  const chat = `https://wa.me/${site.phone.replace(/\D/g, "")}`;
+  return text ? `${chat}?text=${encodeURIComponent(text)}` : chat;
+}
 
 export const nav = [
   { href: "/", key: "home" },

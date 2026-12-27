@@ -6,25 +6,25 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { onSiteReady, prefersReducedMotion } from "@/lib/loader";
 import { nav, site, wa } from "@/lib/site";
 import { useT } from "@/lib/i18n";
-import TransitionLink from "./TransitionLink";
+import Link from "next/link";
 import Magnetic from "./Magnetic";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 const letters = "HAZTHINK".split("");
 const letterColors = ["var(--blue)", "var(--green)", "var(--yellow)", "var(--orange)", "var(--purple)", "var(--pink)", "var(--blue)", "var(--green)"];
 const petals = [
-  { c: "var(--blue)", x: "6%", y: "18%", r: -30, s: 1 },
-  { c: "var(--green)", x: "88%", y: "10%", r: 40, s: 0.8 },
-  { c: "var(--yellow)", x: "70%", y: "46%", r: -12, s: 0.6 },
-  { c: "var(--orange)", x: "18%", y: "58%", r: 64, s: 0.7 },
-  { c: "var(--purple)", x: "48%", y: "8%", r: 110, s: 0.55 },
-  { c: "var(--pink)", x: "94%", y: "62%", r: -70, s: 0.9 },
+  { c: "var(--blue)", x: "15%", y: "27%", r: -30, s: 1 },
+  { c: "var(--green)", x: "84%", y: "18%", r: 40, s: 0.8 },
+  { c: "var(--yellow)", x: "91%", y: "52%", r: -12, s: 0.6 },
+  { c: "var(--orange)", x: "19%", y: "80%", r: 64, s: 0.7 },
+  { c: "var(--purple)", x: "9%", y: "57%", r: 110, s: 0.55 },
+  { c: "var(--pink)", x: "80%", y: "78%", r: -70, s: 0.9 },
 ];
 
 function useMexicoTime() {
   const [time, setTime] = useState("");
   useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "America/Mexico_City" });
+    const fmt = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "America/Mexico_City" });
     const tick = () => setTime(fmt.format(new Date()));
     tick();
     const id = window.setInterval(tick, 1000);
@@ -47,24 +47,18 @@ export default function Footer() {
       ctx = gsap.context(() => {
         const q = gsap.utils.selector(el);
 
-        // Curtain: the footer rises from under the page.
-        gsap.fromTo(
-          q(".footer-inner"),
-          { yPercent: -35 },
-          { yPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: true } },
-        );
-
         // Giant wordmark letters jump into place one by one.
         gsap.fromTo(
           q(".fw-letter"),
-          { yPercent: 120, rotate: (i) => (i % 2 ? 18 : -18), scale: 0.6 },
+          { yPercent: 28, autoAlpha: 0, rotate: (i) => (i % 2 ? 5 : -5), scale: 0.9 },
           {
             yPercent: 0,
+            autoAlpha: 1,
             rotate: 0,
             scale: 1,
-            ease: "back.out(1.6)",
+            ease: "power2.out",
             stagger: 0.06,
-            scrollTrigger: { trigger: q(".footer-word")[0], start: "top bottom", end: "bottom bottom", scrub: 1 },
+            scrollTrigger: { trigger: q(".footer-word")[0], start: "top bottom", end: "bottom bottom", scrub: 0.4 },
           },
         );
 
@@ -82,14 +76,14 @@ export default function Footer() {
         // Floating petals drift with scroll, then follow the pointer.
         q(".footer-petal").forEach((p, i) => {
           gsap.to(p, { rotate: `+=${i % 2 ? 180 : -180}`, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: 1.5 } });
-          gsap.to(p, { y: "+=24", duration: 2.4 + i * 0.3, repeat: -1, yoyo: true, ease: "sine.inOut" });
+          gsap.to(p, { y: "+=10", duration: 2.4 + i * 0.3, repeat: -1, yoyo: true, ease: "sine.inOut" });
         });
         const layers = q(".footer-petals")[0] as HTMLElement;
         const xTo = gsap.quickTo(layers, "x", { duration: 1.2, ease: "power3" });
         const yTo = gsap.quickTo(layers, "y", { duration: 1.2, ease: "power3" });
         const move = (e: PointerEvent) => {
-          xTo((e.clientX / window.innerWidth - 0.5) * -60);
-          yTo((e.clientY / window.innerHeight - 0.5) * -40);
+          xTo((e.clientX / window.innerWidth - 0.5) * -14);
+          yTo((e.clientY / window.innerHeight - 0.5) * -12);
         };
         el.addEventListener("pointermove", move);
 
@@ -121,7 +115,7 @@ export default function Footer() {
     gsap.fromTo(
       e.currentTarget,
       { yPercent: 0 },
-      { yPercent: -22, rotate: gsap.utils.random(-12, 12), duration: 0.28, ease: "power2.out", yoyo: true, repeat: 1, overwrite: true },
+      { yPercent: -10, rotate: gsap.utils.random(-5, 5), duration: 0.28, ease: "power2.out", yoyo: true, repeat: 1, overwrite: true },
     );
   };
 
@@ -133,20 +127,6 @@ export default function Footer() {
   return (
     <footer ref={root} className="site-footer">
       <div className="footer-inner">
-        <div className="footer-petals" aria-hidden="true">
-          {petals.map((p, i) => (
-            <svg
-              key={i}
-              className="footer-petal"
-              viewBox="0 0 60 100"
-              style={{ left: p.x, top: p.y, color: p.c, ["--s" as string]: p.s, rotate: `${p.r}deg` }}
-            >
-              <path d="M30 2C52 26 56 64 30 98 4 64 8 26 30 2Z" fill="currentColor" />
-              <path d="M30 2C52 26 56 64 30 98" fill="none" stroke="#fff6ee" strokeWidth="2.5" opacity=".7" />
-            </svg>
-          ))}
-        </div>
-
         <div className="footer-marquee" aria-hidden="true">
           <div className="footer-marquee-track">
             {[0, 1].map((k) => (
@@ -186,30 +166,45 @@ export default function Footer() {
             </a>
           </div>
 
-          <Magnetic strength={0.5}>
-            <a className="footer-orb" href={wa(t.common.waDefault)} aria-label={t.common.waAria} target="_blank" rel="noopener noreferrer" data-cursor="Hablemos">
-              <svg className="footer-orb-ring" viewBox="0 0 200 200" aria-hidden="true">
-                <defs>
-                  <path id="orbPath" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
-                </defs>
-                <text>
-                  <textPath href="#orbPath">{t.footer.orb}</textPath>
-                </text>
-              </svg>
-              <span className="footer-orb-core">
-                <WhatsAppIcon />
-              </span>
-            </a>
-          </Magnetic>
+          <div className="footer-art">
+            <div className="footer-petals" aria-hidden="true">
+              {petals.map((p, i) => (
+                <svg
+                  key={i}
+                  className="footer-petal"
+                  viewBox="0 0 60 100"
+                  style={{ left: p.x, top: p.y, color: p.c, ["--s" as string]: p.s, rotate: `${p.r}deg` }}
+                >
+                  <path d="M30 2C52 26 56 64 30 98 4 64 8 26 30 2Z" fill="currentColor" />
+                  <path d="M30 2C52 26 56 64 30 98" fill="none" stroke="#fff6ee" strokeWidth="2.5" opacity=".7" />
+                </svg>
+              ))}
+            </div>
+            <Magnetic strength={0.2}>
+              <a className="footer-orb" href={wa()} aria-label={t.common.waAria} target="_blank" rel="noopener noreferrer" data-cursor="Hablemos">
+                <svg className="footer-orb-ring" viewBox="0 0 200 200" aria-hidden="true">
+                  <defs>
+                    <path id="orbPath" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
+                  </defs>
+                  <text>
+                    <textPath href="#orbPath">{t.footer.orb}</textPath>
+                  </text>
+                </svg>
+                <span className="footer-orb-core">
+                  <WhatsAppIcon />
+                </span>
+              </a>
+            </Magnetic>
+          </div>
         </div>
 
         <div className="footer-grid">
           <div className="footer-col">
             <h3>{t.footer.navigate}</h3>
             {nav.map((n) => (
-              <TransitionLink key={n.href} href={n.href} className="footer-link">
+              <Link key={n.href} href={n.href} className="footer-link">
                 <span className="roll"><span data-text={t.nav[n.key]}>{t.nav[n.key]}</span></span>
-              </TransitionLink>
+              </Link>
             ))}
           </div>
           <div className="footer-col">
@@ -217,7 +212,7 @@ export default function Footer() {
             <a className="footer-link" href={`tel:${site.phone}`}>
               <span className="roll"><span data-text={site.phoneLabel}>{site.phoneLabel}</span></span>
             </a>
-            <a className="footer-link" href={wa(t.common.waDefault)} target="_blank" rel="noopener noreferrer">
+            <a className="footer-link" href={wa()} target="_blank" rel="noopener noreferrer">
               <span data-text="WhatsApp">WhatsApp</span>
             </a>
             <a className="footer-link" href={site.facebook} target="_blank" rel="noopener noreferrer">
@@ -235,12 +230,12 @@ export default function Footer() {
           </div>
           <div className="footer-col">
             <h3>{t.footer.legal}</h3>
-            <TransitionLink href="/terminos" className="footer-link">
+            <Link href="/terminos" className="footer-link">
               <span className="roll"><span data-text={t.nav.terms}>{t.nav.terms}</span></span>
-            </TransitionLink>
-            <TransitionLink href="/privacidad" className="footer-link">
+            </Link>
+            <Link href="/privacidad" className="footer-link">
               <span className="roll"><span data-text={t.nav.privacy}>{t.nav.privacy}</span></span>
-            </TransitionLink>
+            </Link>
             {process.env.NEXT_PUBLIC_GA_ID && (
               <button type="button" className="footer-link footer-cookie-btn" onClick={() => window.dispatchEvent(new Event("hz:cookies"))}>
                 <span className="roll"><span data-text={t.consent.manage}>{t.consent.manage}</span></span>
@@ -254,10 +249,8 @@ export default function Footer() {
 
         <div className="footer-word" aria-label="HAZTHINK">
           {letters.map((l, i) => (
-            <span key={i} className="fw-mask" aria-hidden="true">
-              <span className="fw-letter" style={{ ["--c" as string]: letterColors[i] }} onPointerEnter={jump}>
-                {l}
-              </span>
+            <span key={i} aria-hidden="true" className="fw-letter" style={{ ["--c" as string]: letterColors[i] }} onPointerEnter={jump}>
+              {l}
             </span>
           ))}
         </div>

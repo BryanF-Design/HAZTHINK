@@ -11,7 +11,7 @@ export default function Contact() {
   const t = useT();
   const c = t.contact;
   const methods = [
-    { label: c.methods.wa, value: site.phoneLabel, href: wa(t.common.waDefault), color: "var(--green)", external: true, icon: <WhatsAppIcon /> },
+    { label: c.methods.wa, value: site.phoneLabel, href: wa(), color: "var(--green)", external: true, icon: <WhatsAppIcon /> },
     {
       label: c.methods.phone,
       value: site.phoneLabel,
@@ -68,9 +68,9 @@ export default function Contact() {
               <span className="ct-icon">{m.icon}</span>
               <span className="ct-label">{m.label}</span>
               <strong>{m.value}</strong>
-              <i className="ct-arrow" aria-hidden="true">
-                ↗
-              </i>
+              <svg className="ct-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 19 19 5M5 5h14v14" />
+              </svg>
             </a>
           ))}
         </div>

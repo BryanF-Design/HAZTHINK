@@ -7,7 +7,7 @@ import WhatsAppIcon from "./WhatsAppIcon";
 export default function WhatsAppFloat() {
   const t = useT();
   return (
-    <a className="wa-float" href={wa(t.common.waDefault)} target="_blank" rel="noopener noreferrer" aria-label={t.common.waAria} data-cursor="Chat">
+    <a className="wa-float" href={wa()} target="_blank" rel="noopener noreferrer" aria-label={t.common.waAria} data-cursor="Chat">
       <WhatsAppIcon />
       <span>{t.common.quoteShort}</span>
     </a>

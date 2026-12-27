@@ -58,7 +58,6 @@ const mx = {
       { medium: "Campaña", title: "Publicidad", lead: "Mensajes visuales con una idea central clara y una acción concreta para tu audiencia.", items: ["Concepto visual de campaña", "Piezas digitales e impresas", "Adaptaciones por formato"] },
       { medium: "Evento", title: "Invitaciones", lead: "Invitaciones digitales o impresas que abren la experiencia antes de que empiece el evento.", items: ["Concepto acorde al evento", "Versión digital e impresa", "Información clara y lista para compartir"] },
     ],
-    art: { feed: "CONECTA", banner: "GRAN APERTURA", bannerSub: "Lona 3×2 m", ads: "PROMO", adsSub: "de temporada", invite: "Nos casamos", inviteSub: "Guarda la fecha" },
   },
   process: {
     eyebrow: "Cómo trabajamos",
@@ -118,7 +117,6 @@ const mx = {
     accent: "exista.",
     lead: "Una conversación basta para empezar a darle forma.",
     button: "Empezar por WhatsApp",
-    wa: "Hola HAZTHINK, quiero darle forma a mi idea.",
     phone: "Teléfono",
     email: "Correo",
   },
@@ -322,7 +320,6 @@ const en: Dict = {
       { medium: "Campaign", title: "Advertising", lead: "Visual messages with one clear idea and a concrete action for your audience.", items: ["Campaign visual concept", "Digital and printed pieces", "Format adaptations"] },
       { medium: "Event", title: "Invitations", lead: "Digital or printed invitations that open the experience before the event begins.", items: ["Concept that fits the event", "Digital and printed version", "Clear info, ready to share"] },
     ],
-    art: { feed: "CONNECT", banner: "GRAND OPENING", bannerSub: "3×2 m banner", ads: "SALE", adsSub: "seasonal", invite: "We're getting married", inviteSub: "Save the date" },
   },
   process: {
     eyebrow: "How we work",
@@ -382,7 +379,6 @@ const en: Dict = {
     accent: "exist.",
     lead: "One conversation is enough to start shaping it.",
     button: "Start on WhatsApp",
-    wa: "Hi HAZTHINK, I want to give shape to my idea.",
     phone: "Phone",
     email: "Email",
   },

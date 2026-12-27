@@ -37,11 +37,18 @@ export function applyPrefs(p: A11yPrefs) {
 
 export const a11yBootScript = `try{var p=JSON.parse(localStorage.getItem("${KEY}")||"{}"),h=document.documentElement;if(p.scale)h.style.setProperty("--a11y-scale",p.scale);if(p.contrast)h.classList.add("a11y-contrast");if(p.motion||matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("reduced");if(p.links)h.classList.add("a11y-links");if(p.font)h.classList.add("a11y-font");if(p.cursor)h.classList.add("a11y-cursor");if(p.spacing)h.classList.add("a11y-spacing");var l=localStorage.getItem("hz-lang");if(l)h.dataset.lang=l}catch(e){}`;
 
-type Ctx = { prefs: A11yPrefs; update: (p: Partial<A11yPrefs>) => void; reset: () => void };
-const A11yContext = createContext<Ctx>({ prefs: DEFAULT_PREFS, update: () => {}, reset: () => {} });
+type Ctx = {
+  prefs: A11yPrefs;
+  update: (p: Partial<A11yPrefs>) => void;
+  reset: () => void;
+  open: boolean;
+  setOpen: (value: boolean) => void;
+};
+const A11yContext = createContext<Ctx>({ prefs: DEFAULT_PREFS, update: () => {}, reset: () => {}, open: false, setOpen: () => {} });
 
 export function A11yProvider({ children }: { children: React.ReactNode }) {
   const [prefs, setPrefs] = useState<A11yPrefs>(DEFAULT_PREFS);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => setPrefs(readPrefs()), []);
 
@@ -60,7 +67,7 @@ export function A11yProvider({ children }: { children: React.ReactNode }) {
   const update = useCallback((p: Partial<A11yPrefs>) => commit({ ...readPrefs(), ...p }), [commit]);
   const reset = useCallback(() => commit(DEFAULT_PREFS), [commit]);
 
-  return <A11yContext.Provider value={{ prefs, update, reset }}>{children}</A11yContext.Provider>;
+  return <A11yContext.Provider value={{ prefs, update, reset, open, setOpen }}>{children}</A11yContext.Provider>;
 }
 
 export const useA11y = () => useContext(A11yContext);

@@ -1,8 +1,7 @@
 "use client";
 
+import ButtonArrow from "../ui/ButtonArrow";
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
-import { onSiteReady, prefersReducedMotion } from "@/lib/loader";
 import { useT } from "@/lib/i18n";
 import { serviceStyles, wa } from "@/lib/site";
 import ServiceArt from "../ui/ServiceArt";
@@ -11,62 +10,33 @@ import Split from "../Split";
 /** Sticky stacking service cards: each one pins, the next slides over it. */
 export default function ServicesStack() {
   const t = useT();
-  const root = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
 
-  // Cards taller than the viewport stick with a negative top, so their whole
-  // content scrolls into view before the next card covers them.
+  // Use a single, even stack only if the tallest card fits below the header.
+  // On short screens or with enlarged type, let every card scroll in full.
   useEffect(() => {
-    const el = root.current;
+    const el = list.current;
     if (!el) return;
     const cards = Array.from(el.querySelectorAll<HTMLElement>(".svc-card"));
+    const last = cards.at(-1);
+    if (!last) return;
     const place = () => {
-      const header = window.innerWidth < 900 ? 68 : 84;
-      cards.forEach((card, i) => {
-        const ideal = header + 12 + i * 14;
-        const fit = window.innerHeight - card.offsetHeight - 16;
-        card.style.top = `${Math.min(ideal, fit)}px`;
-      });
+      const top = parseFloat(getComputedStyle(last).top);
+      const room = window.innerHeight - top - 16;
+      el.classList.toggle("is-stacked", cards.every((card) => card.offsetHeight <= room));
     };
     place();
-    const ro = new ResizeObserver(place);
-    cards.forEach((c) => ro.observe(c));
+    const observer = new ResizeObserver(place);
+    cards.forEach((card) => observer.observe(card));
     window.addEventListener("resize", place);
     return () => {
-      ro.disconnect();
+      observer.disconnect();
       window.removeEventListener("resize", place);
     };
   }, []);
 
-  useEffect(() => {
-    const el = root.current;
-    if (!el || prefersReducedMotion()) return;
-    let ctx: gsap.Context | undefined;
-    const off = onSiteReady(() => {
-      ctx = gsap.context(() => {
-        const cards = gsap.utils.toArray<HTMLElement>(".svc-card", el);
-        cards.forEach((card, i) => {
-          const next = cards[i + 1];
-          if (next) {
-            const st = { trigger: next, start: "top bottom", end: () => `top ${Math.max(10, parseFloat(next.style.top) || 100)}px`, scrub: true };
-            gsap.fromTo(card.querySelector(".svc-inner"), { scale: 1, rotate: 0 }, { scale: 0.9, rotate: i % 2 ? 1.5 : -1.5, ease: "none", scrollTrigger: st });
-            gsap.fromTo(card.querySelector(".svc-shade"), { opacity: 0 }, { opacity: 0.28, ease: "none", scrollTrigger: { ...st } });
-          }
-          gsap.fromTo(
-            card.querySelector(".art"),
-            { y: 80, rotate: i % 2 ? 6 : -6 },
-            { y: -20, rotate: 0, ease: "none", scrollTrigger: { trigger: card, start: "top bottom", end: "top top", scrub: true } },
-          );
-        });
-      }, el);
-    });
-    return () => {
-      off();
-      ctx?.revert();
-    };
-  }, []);
-
   return (
-    <section ref={root} id="servicios" className="svc" aria-labelledby="svc-title">
+    <section id="servicios" className="svc" aria-labelledby="svc-title">
       <div className="section-head container">
         <p className="eyebrow" data-reveal>
           <span className="dot" />
@@ -80,7 +50,7 @@ export default function ServicesStack() {
         </p>
       </div>
 
-      <div className="svc-list">
+      <div ref={list} className="svc-list">
         {t.services.list.map((s, i) => {
           const st = serviceStyles[i];
           return (
@@ -91,7 +61,6 @@ export default function ServicesStack() {
               aria-labelledby={`svc-${i}`}
             >
               <div className="svc-inner">
-                <span className="svc-shade" aria-hidden="true" />
                 <div className="svc-copy">
                   <div className="svc-meta">
                     <span className="svc-num">0{i + 1}</span>
@@ -109,12 +78,10 @@ export default function ServicesStack() {
                   </ul>
                   <a className="btn btn-ink svc-cta" href={wa(`${t.common.waDefault} (${s.title})`)} target="_blank" rel="noopener noreferrer">
                     <span>{t.services.cta}</span>
-                    <i aria-hidden="true">↗</i>
+                    <ButtonArrow />
                   </a>
                 </div>
-                <div className="svc-art">
-                  <ServiceArt kind={st.art} />
-                </div>
+                <ServiceArt kind={st.art} />
               </div>
             </article>
           );

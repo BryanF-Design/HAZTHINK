@@ -14,7 +14,9 @@ export default function Home() {
   return (
     <>
       <JsonLd data={faqLd(dictionaries.mx.faq.items)} />
-      <Hero />
+      <div className="hero-scroll">
+        <Hero />
+      </div>
       <Marquee />
       <Manifesto />
       <ServicesStack />

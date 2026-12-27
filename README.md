@@ -14,9 +14,9 @@ npm run typecheck
 
 ## Qué incluye
 
-- **Preloader** con el loto real llenándose de color, contador y salida en columnas de color.
+- **Preloader** con el loto SVG transparente y un degradado crema. Solo se muestra en la primera carga de Inicio por pestaña.
 - **Hero 3D** (`components/three/LotusScene.tsx`): el loto reconstruido en 3D; la cámara se encuadra sola a cualquier proporción (sin recortes). Arrastra para girarlo; con scroll se abre.
-- **Scroll**: hero fijado, manifiesto con palabras que se encienden, servicios en tarjetas sticky apiladas, proceso en scroll horizontal, muestras con parallax.
+- **Scroll**: portada con posición sticky en CSS, manifiesto animado y servicios que se apilan si hay espacio suficiente. El proceso se adapta a 1, 2 o 4 columnas y la navegación usa Next Link.
 - **Footer animado**: telón, marquee reactivo a la velocidad, pétalos que siguen el cursor, wordmark gigante con letras que saltan, reloj CDMX.
 - **Idiomas MX / ES / EN** (`lib/dictionaries.ts`): se elige solo según el idioma del dispositivo y la zona horaria; se puede cambiar en el header, en el menú y en el panel de accesibilidad.
 - **Accesibilidad**: tamaño de texto, alto contraste, reducir movimiento, subrayar enlaces, fuente legible, más espaciado y cursor del sistema. Respeta `prefers-reduced-motion`.
@@ -42,7 +42,7 @@ Después de agregarlas, vuelve a desplegar.
 - `app/` — rutas (`/`, `/nosotros`, `/proyectos`, `/contacto`, `/terminos`, `/privacidad`), sitemap, robots, OG image.
 - `components/` — layout global (header, footer, preloader, cursor, transiciones, accesibilidad, analytics) y secciones.
 - `lib/` — textos por idioma, textos legales, SEO, estado compartido.
-- `public/brand/` — logotipo recortado (versiones para fondo claro y oscuro).
+- `public/brand/` — logotipo y loto vectorial sin fondo para las superficies claras.
 - `public/cotizacion/` — cotización estática original (`/cotizacion`).
 
 ## Portafolio
